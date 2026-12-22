@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Layanan{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div><p class="eyebrow">Data</p><h1>Layanan</h1></div>
+    {% if current_user.role == 'admin' %}<a class="btn" href="{{ url_for('service_new') }}">+ Layanan</a>{% endif %}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Layanan</th><th>Estimasi</th><th class="num">Harga / pasang</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.name }}</strong><span class="sub">{{ r.description }}</span></td>
+          <td>{{ r.est_days }} hari</td><td class="num">{{ r.price|rupiah }}</td>
+          {% if current_user.role == 'admin' %}
+          <td class="actions">
+            <a class="btn sm light" href="{{ url_for('service_edit', sid=r.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('service_delete', sid=r.id) }}" data-confirm="Hapus layanan {{ r.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger" type="submit">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">Belum ada layanan.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

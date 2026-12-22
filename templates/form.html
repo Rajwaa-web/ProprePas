@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head"><div><p class="eyebrow">Form</p><h1>{{ title }}</h1></div></div>
+  <div class="card form-card">
+    {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% for f in fields %}
+      <div class="field">
+        <label for="f-{{ f.name }}">{{ f.label }}</label>
+        <input id="f-{{ f.name }}" name="{{ f.name }}" type="{{ f.type or 'text' }}" value="{{ f.value }}"
+               {% if f.max and not f.type %}maxlength="{{ f.max }}"{% endif %}
+               {% if f.type == 'number' %}min="{{ f.min }}" max="{{ f.max }}"{% endif %}
+               {% if f.required is not defined or f.required %}required{% endif %}>
+      </div>
+      {% endfor %}
+      <div class="row-actions">
+        <button class="btn" type="submit">Simpan</button>
+        <a class="btn light" href="{{ back }}">Batal</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

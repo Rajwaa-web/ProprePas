@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Pelanggan{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div><p class="eyebrow">Data</p><h1>Pelanggan</h1></div>
+    {% if current_user.role == 'admin' %}<a class="btn" href="{{ url_for('customer_new') }}">+ Pelanggan</a>{% endif %}
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nama</th><th>Kontak</th><th>Alamat</th><th class="num">Transaksi</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><strong>{{ r.name }}</strong><span class="sub">sejak {{ r.created_at|tgl }}</span></td>
+          <td>{{ r.phone }}</td><td>{{ r.address or '—' }}</td><td class="num">{{ r.n_orders }}</td>
+          {% if current_user.role == 'admin' %}
+          <td class="actions">
+            <a class="btn sm light" href="{{ url_for('customer_edit', cid=r.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('customer_delete', cid=r.id) }}" data-confirm="Hapus pelanggan {{ r.name }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger" type="submit">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">Belum ada pelanggan.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

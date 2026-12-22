@@ -1,0 +1,20 @@
+# Jangan masukkan secret / data lokal / sampah ke dalam image
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.sqlite3
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.vscode/
+venv/
+.venv/
+tests/
+docs/
+screenshots/
+Dockerfile
+docker-compose.yml
+README.md

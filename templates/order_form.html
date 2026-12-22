@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah Transaksi' if editing else 'Transaksi Baru' }}{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head"><div><p class="eyebrow">Form</p><h1>{{ 'Ubah ' ~ editing.code if editing else 'Transaksi baru' }}</h1></div></div>
+  <div class="card form-card">
+    {% if errors %}<ul class="errors">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% if editing %}
+        <p><strong>{{ editing.customer }}</strong> · {{ editing.service }} · {{ editing.unit_price|rupiah }}/pasang</p>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            {% for s in STATUSES %}<option value="{{ s }}" {{ 'selected' if (v.status or editing.status) == s }}>{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <div class="field">
+          <label for="customer_name">Pelanggan</label>
+          <input id="customer_name" name="customer_name" type="text" maxlength="100" list="customer_list"
+                 value="{{ v.customer_name or '' }}" placeholder="Masukkan nama pelanggan" required>
+          <datalist id="customer_list">
+            {% for c in customers %}<option value="{{ c.name }}">{% endfor %}
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="service_id">Layanan</label>
+          <select id="service_id" name="service_id" required>
+            <option value="">— pilih —</option>
+            {% for s in services %}<option value="{{ s.id }}" {{ 'selected' if v.service_id == s.id }}>{{ s.name }} — {{ s.price|rupiah }}</option>{% endfor %}
+          </select>
+          <p class="hint">Harga dihitung otomatis oleh server.</p>
+        </div>
+      {% endif %}
+      <div class="field">
+        <label for="qty">Jumlah pasang</label>
+        <input id="qty" name="qty" type="number" min="1" max="50" value="{{ v.qty or 1 }}" required>
+      </div>
+      <div class="field">
+        <label for="note">Catatan (opsional)</label>
+        <input id="note" name="note" type="text" maxlength="200" value="{{ v.note or '' }}">
+      </div>
+      <div class="row-actions">
+        <button class="btn" type="submit">Simpan</button>
+        <a class="btn light" href="{{ url_for('orders') }}">Batal</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

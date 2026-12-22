@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Transaksi{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div><p class="eyebrow">Data</p><h1>Transaksi</h1></div>
+    {% if current_user.role == 'admin' %}<a class="btn" href="{{ url_for('order_new') }}">+ Transaksi</a>{% endif %}
+  </div>
+  <nav class="tabs" aria-label="Filter status">
+    <a href="{{ url_for('orders') }}" class="{{ 'on' if not status }}">Semua</a>
+    {% for s in STATUSES %}<a href="{{ url_for('orders', status=s) }}" class="{{ 'on' if status == s }}">{{ s }}</a>{% endfor %}
+  </nav>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Pelanggan</th><th>Layanan</th><th class="num">Pasang</th><th class="num">Total</th><th>Status</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for o in rows %}
+        <tr>
+          <td class="code">{{ o.code }}<span class="sub">{{ o.created_at|tgl }}</span></td>
+          <td>{{ o.customer }}<span class="sub">{{ o.phone }}</span></td>
+          <td>{{ o.service }}{% if o.note %}<span class="sub">“{{ o.note }}”</span>{% endif %}</td>
+          <td class="num">{{ o.qty }}</td><td class="num">{{ o.total|rupiah }}</td>
+          <td><span class="badge st-{{ o.status }}">{{ o.status }}</span></td>
+          {% if current_user.role == 'admin' %}
+          <td class="actions">
+            <a class="btn sm light" href="{{ url_for('order_edit', oid=o.id) }}">Ubah</a>
+            <form class="inline" method="post" action="{{ url_for('order_delete', oid=o.id) }}" data-confirm="Hapus transaksi {{ o.code }}?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger" type="submit">Hapus</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">Tidak ada transaksi.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

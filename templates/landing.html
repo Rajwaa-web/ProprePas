@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Bersih di Setiap Langkah{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Laundry sepatu · Propre = bersih · Pas = langkah</p>
+      <h1>REVIVE YOUR SHOES FOR A CLEAN MOVE!.</h1>
+      <p class="lead">Sneakers, kets, sampai suede — dicuci tuntas, dikembalikan siap tampil lagi di jalanan.</p>
+      <div class="actions">
+        <a class="btn dark" href="#layanan">Lihat layanan</a>
+        <a class="btn light" href="{{ url_for('login') }}">Masuk sistem</a>
+      </div>
+    </div>
+    <img class="hero-logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo ProprePas" width="380"
+      height="380">
+  </div>
+</section>
+
+<section class="block" id="cara-kerja">
+  <div class="wrap">
+    <p class="eyebrow">Cara kerja</p>
+    <h2>Tiga langkah, sepatu kembali segar.</h2>
+    <div class="grid g3 steps mt">
+      <div class="step">
+        <h3>Antar</h3>
+        <p>Serahkan sepatu kamu, kami catat kondisi dan jenis bahannya sebelum dikerjakan.</p>
+      </div>
+      <div class="step">
+        <h3>Kami bersihkan</h3>
+        <p>Pengerjaan sesuai layanan yang dipilih. Statusnya selalu tercatat di sistem.</p>
+      </div>
+      <div class="step">
+        <h3>Ambil</h3>
+        <p>Sepatu selesai? Tinggal ambil dan langsung pakai lagi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block dark" id="layanan">
+  <div class="wrap">
+    <p class="eyebrow">Layanan &amp; harga</p>
+    <h2>Pilih perawatan yang pas.</h2>
+    <div class="grid g3 mt">
+      {% for s in services %}
+      <article class="svc">
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.description }}</p>
+        <span class="meta">Estimasi {{ s.est_days }} hari</span>
+        <span class="price">{{ s.price|rupiah }} <small class="unit">/ PASANG</small></span>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap center">
+    <h2>Staf ProprePas?</h2>
+    <p class="muted lead-narrow">Masuk untuk melihat dashboard, pelanggan, dan status transaksi. Admin dapat mengelola
+      data.</p>
+    <a class="btn" href="{{ url_for('login') }}">Masuk sekarang</a>
+  </div>
+</section>
+{% endblock %}

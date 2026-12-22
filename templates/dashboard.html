@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Dashboard</p>
+      <h1>Halo, {{ current_user.username }}.</h1>
+    </div>
+    {% if current_user.role == 'admin' %}
+      <a class="btn" href="{{ url_for('order_new') }}">+ Transaksi baru</a>
+    {% endif %}
+  </div>
+
+  {% if current_user.role != 'admin' %}
+  <div class="note-ro">Akun kamu berperan <strong>USER</strong>: bisa melihat data, tidak bisa menambah, mengubah, atau menghapus. Hak ini sengaja dibatasi (least privilege).</div>
+  {% endif %}
+
+  <div class="grid g4 mb">
+    <div class="card stat hot"><div class="num">{{ stats.active }}</div><div class="lbl">Sepatu dalam proses</div></div>
+    <div class="card stat"><div class="num">{{ stats.customers }}</div><div class="lbl">Pelanggan</div></div>
+    <div class="card stat"><div class="num">{{ stats.services }}</div><div class="lbl">Layanan</div></div>
+    <div class="card stat dark"><div class="num">{{ stats.revenue|rupiah }}</div><div class="lbl">Total transaksi</div></div>
+  </div>
+
+  <div class="grid g2">
+    <div>
+      <h2>Status pengerjaan</h2>
+      <div class="card">
+        <ul class="posture">
+          {% for s, n in by_status.items() %}
+          <li><span class="badge st-{{ s }}">{{ s }}</span><span class="code">{{ n }} transaksi</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h2>Transaksi terbaru</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode</th><th>Pelanggan</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for o in recent %}
+            <tr><td class="code">{{ o.code }}</td><td>{{ o.customer }}<span class="sub">{{ o.service }} · {{ o.qty }} pasang</span></td>
+                <td><span class="badge st-{{ o.status }}">{{ o.status }}</span></td></tr>
+          {% else %}
+            <tr><td colspan="3" class="empty">Belum ada transaksi.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin{% endblock %}
+{% block content %}
+<div class="page"><div class="wrap">
+  <div class="page-head"><div><p class="eyebrow">Khusus admin</p><h1>Panel admin</h1></div></div>
+
+  <div class="grid g2 mb">
+    <div>
+      <h2>Status keamanan</h2>
+      <div class="card">
+        <ul class="posture">
+          {% for label, value, good in posture %}
+          <li><span>{{ label }}</span><span class="{{ 'ok pill-ok' if good else 'bad pill-bad' }}">{{ value }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div>
+      <h2>Akun &amp; role</h2>
+      <div class="table-wrap mb">
+        <table>
+          <thead><tr><th>Username</th><th>Role</th><th></th></tr></thead>
+          <tbody>
+          {% for u in users %}
+            <tr><td>{{ u.username }}<span class="sub">dibuat {{ u.created_at|tgl }}</span></td>
+                <td><span class="role {{ u.role }}">{{ u.role }}</span></td>
+                <td class="actions">
+                  {% if u.id != current_user.id %}
+                  <form class="inline" method="post" action="{{ url_for('user_delete', uid=u.id) }}" data-confirm="Hapus akun {{ u.username }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm danger" type="submit">Hapus</button>
+                  </form>{% else %}<span class="hint">akun kamu</span>{% endif %}
+                </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Tambah akun</h3>
+        <form method="post" action="{{ url_for('user_create') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="field"><label for="nu">Username</label><input id="nu" name="username" maxlength="30" required autocomplete="off"></div>
+          <div class="field"><label for="np">Password</label><input id="np" name="password" type="password" minlength="8" required autocomplete="new-password"><p class="hint">Minimal 8 karakter.</p></div>
+          <div class="field"><label for="nr">Role</label>
+            <select id="nr" name="role"><option value="user">user (hanya melihat)</option><option value="admin">admin (kelola data)</option></select></div>
+          <button class="btn" type="submit">Buat akun</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <h2>Audit log</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Detail</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for l in logs %}
+        <tr><td class="code">{{ l.ts }}</td><td>{{ l.username }}</td><td class="code">{{ l.action }}</td><td>{{ l.detail }}</td><td>{{ l.ip }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

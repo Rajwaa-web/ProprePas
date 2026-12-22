@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ProprePas{% endblock %} · ProprePas Laundry Sepatu</title>
+  <meta name="description" content="ProprePas — laundry sepatu: bersih di setiap langkah.">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Archivo+Black&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="ProprePas beranda">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="40" height="40">
+      <span>ProprePas</span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      {% set ep = request.endpoint or '' %}
+      {% if current_user %}
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('orders') }}" class="{{ 'active' if ep.startswith('order') }}">Transaksi</a>
+        <a href="{{ url_for('customers') }}" class="{{ 'active' if ep.startswith('customer') }}">Pelanggan</a>
+        <a href="{{ url_for('services') }}" class="{{ 'active' if ep.startswith('service') }}">Layanan</a>
+        {% if current_user.role == 'admin' %}
+          <a href="{{ url_for('admin') }}" class="{{ 'active' if ep == 'admin' }}">Admin</a>
+        {% endif %}
+        <span class="userchip"><span class="name">{{ current_user.username }}</span>
+          <span class="role {{ current_user.role }}">{{ current_user.role }}</span></span>
+        <form class="inline" method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="linklike" type="submit">Keluar</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('home') }}#layanan">Layanan</a>
+        <a href="{{ url_for('home') }}#cara-kerja">Cara Kerja</a>
+        <a href="{{ url_for('login') }}" class="cta">Masuk</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="wrap flashes" role="status">
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span><strong>ProprePas</strong> — Bersih di setiap langkah.</span>
+    <span>© 2026 ProprePas Laundry Sepatu</span>
+  </div>
+</footer>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
